@@ -1,0 +1,151 @@
+'use client';
+
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, useInView } from 'framer-motion';
+import PageTransition from './PageTransition';
+
+const memories = [
+  {
+    year: 'The Beginning',
+    caption: 'Where it all started... the first chapter of a beautiful story that would take you across the world.',
+  },
+  {
+    year: 'Growing Up',
+    caption: 'Those days of discovering your passion for cooking, turning simple ingredients into something magical.',
+  },
+  {
+    year: 'The Kitchen Dream',
+    caption: 'When the kitchen became your stage, and every dish became a masterpiece waiting to happen.',
+  },
+  {
+    year: 'Taking The Leap',
+    caption: 'The courage to pack your dreams and fly to Dubai, chasing a future most only imagine.',
+  },
+  {
+    year: 'Dubai Days',
+    caption: 'Where five-star kitchens became your playground and the world recognized your talent.',
+  },
+  {
+    year: 'Today',
+    caption: 'Standing tall at 25, a professional chef, an inspiration, and someone we are endlessly proud of.',
+  },
+];
+
+function TimelineCard({ memory, index }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
+  const isEven = index % 2 === 0;
+
+  return (
+    <motion.div
+      ref={ref}
+      className="timeline-item"
+      initial={{ opacity: 0 }}
+      animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+      transition={{ duration: 0.6, delay: 0.1 }}
+    >
+      {/* Glowing node */}
+      <motion.div
+        className="timeline-node"
+        initial={{ scale: 0 }}
+        animate={isInView ? { scale: 1 } : { scale: 0 }}
+        transition={{ duration: 0.5, delay: 0.2, ease: [0.34, 1.56, 0.64, 1] }}
+      />
+
+      {/* Card */}
+      <motion.div
+        className="timeline-card"
+        initial={{
+          opacity: 0,
+          x: isEven ? -40 : 40,
+          y: 20,
+        }}
+        animate={
+          isInView
+            ? { opacity: 1, x: 0, y: 0 }
+            : { opacity: 0, x: isEven ? -40 : 40, y: 20 }
+        }
+        transition={{ duration: 0.8, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
+      >
+        <span className="timeline-year">{memory.year}</span>
+
+        {/* Image placeholder */}
+        <div className="timeline-image-placeholder">
+          {/* Replace with image */}
+          <svg className="image-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+
+        <p className="timeline-caption">{memory.caption}</p>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default function MemoryLane({ onNext }) {
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    container: containerRef,
+  });
+
+  const timelineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+
+  return (
+    <PageTransition>
+      <div className="memory-page page-section">
+        <div className="memory-content" ref={containerRef}>
+          {/* Header */}
+          <motion.div
+            className="memory-header"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            <h2>A Walk Through Our Beautiful Memories</h2>
+            <div className="memory-header-line" />
+          </motion.div>
+
+          {/* Timeline */}
+          <div className="timeline">
+            {/* Animated timeline progress line */}
+            <motion.div
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: 0,
+                width: '2px',
+                height: timelineHeight,
+                background: 'linear-gradient(180deg, var(--gold), var(--gold-light))',
+                transform: 'translateX(-50%)',
+                zIndex: 1,
+                boxShadow: '0 0 10px rgba(201, 168, 76, 0.4)',
+              }}
+            />
+
+            {memories.map((memory, index) => (
+              <TimelineCard key={index} memory={memory} index={index} />
+            ))}
+          </div>
+
+          {/* Continue button */}
+          <div className="nav-button-center">
+            <motion.button
+              className="nav-button"
+              onClick={onNext}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              Read Your Letter
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </motion.button>
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+}
