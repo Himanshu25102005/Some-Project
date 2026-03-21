@@ -22,7 +22,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata = {
-  title: "Happy 25th Birthday, Konika",
+  title: "Happy 24th Birthday, Konika",
   description: "A heartfelt birthday celebration for someone truly special.",
 };
 
