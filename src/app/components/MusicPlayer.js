@@ -7,37 +7,23 @@ export default function MusicPlayer() {
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
+  const isPlayingRef = useRef(false);
 
   useEffect(() => {
-    // Create audio element
-    const audio = new Audio();
-    /*
-     * ╔════════════════════════════════════════════════════╗
-     * ║  MUSIC PLACEHOLDER                                ║
-     * ║                                                    ║
-     * ║  Replace the path below with your music file.     ║
-     * ║  Place your .mp3 file in the /public folder       ║
-     * ║  and update the path accordingly.                 ║
-     * ║                                                    ║
-     * ║  Example: '/birthday-music.mp3'                   ║
-     * ╚════════════════════════════════════════════════════╝
-     */
-    audio.src = '/birthday-music.mp3'; // <-- REPLACE THIS with your music file path
+    const audio = new Audio('/audio/blue-yung-kai_18Uk4EL1.mp3');
     audio.loop = true;
     audio.volume = 0.3;
     audio.preload = 'auto';
     audioRef.current = audio;
 
-    // Try to autoplay on first user interaction
     const playOnInteraction = () => {
-      if (audioRef.current && !isPlaying) {
+      if (audioRef.current && !isPlayingRef.current) {
         audioRef.current.play()
           .then(() => {
+            isPlayingRef.current = true;
             setIsPlaying(true);
           })
-          .catch(() => {
-            // Autoplay blocked, will play on mute toggle
-          });
+          .catch(() => {});
       }
       document.removeEventListener('click', playOnInteraction);
       document.removeEventListener('touchstart', playOnInteraction);

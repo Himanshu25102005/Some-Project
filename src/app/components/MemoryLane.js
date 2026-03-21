@@ -4,6 +4,106 @@ import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import PageTransition from './PageTransition';
 
+// Premium floating SVG elements — cooking, Dubai, family, friends
+function FloatingElements() {
+  const elements = [
+    // Chef hat
+    { x: '5%', y: '8%', size: 50, delay: 0, content: (
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.5" width="100%" height="100%">
+        <path d="M16 42h32v4a2 2 0 01-2 2H18a2 2 0 01-2-2v-4z" fill="currentColor" opacity="0.3"/>
+        <path d="M20 42V28c0-6.6 5.4-12 12-12s12 5.4 12 12c4.4 0 8 3.6 8 8s-3.6 8-8 8H20c-4.4 0-8-3.6-8-8s3.6-8 8-8z"/>
+        <path d="M24 42v-8M32 42v-10M40 42v-8" strokeOpacity="0.4"/>
+      </svg>
+    )},
+    // Whisk
+    { x: '90%', y: '15%', size: 40, delay: 1.2, content: (
+      <svg viewBox="0 0 24 48" fill="none" stroke="currentColor" strokeWidth="1" width="100%" height="100%">
+        <path d="M12 48v-20"/>
+        <path d="M8 2c0 6 4 12 4 26M16 2c0 6-4 12-4 26" strokeLinecap="round"/>
+        <path d="M6 4c0 6 6 10 6 24M18 4c0 6-6 10-6 24" strokeLinecap="round" strokeOpacity="0.6"/>
+        <path d="M10 3c0 6 2 10 2 25M14 3c0 6-2 10-2 25" strokeLinecap="round" strokeOpacity="0.4"/>
+      </svg>
+    )},
+    // Fork and knife (utensils)
+    { x: '88%', y: '55%', size: 45, delay: 0.5, content: (
+      <svg viewBox="0 0 32 48" fill="none" stroke="currentColor" strokeWidth="1.2" width="100%" height="100%">
+        <path d="M8 2v12c0 2 2 4 4 4v28" strokeLinecap="round"/>
+        <path d="M4 2v8M8 2v8M12 2v8" strokeLinecap="round" strokeOpacity="0.6"/>
+        <path d="M24 2v0c0 8-4 12-4 18h4v26" strokeLinecap="round"/>
+      </svg>
+    )},
+    // Burj Khalifa silhouette
+    { x: '92%', y: '35%', size: 65, delay: 2, content: (
+      <svg viewBox="0 0 30 80" fill="currentColor" opacity="0.7" width="100%" height="100%">
+        <path d="M14 80V25L15 2l1 23v55h-2z"/>
+        <path d="M10 80V50h4v30h-4z" opacity="0.6"/>
+        <path d="M16 80V50h4v30h-4z" opacity="0.6"/>
+        <path d="M12 50l3-15 3 15h-6z" opacity="0.5"/>
+        <path d="M7 80V60h3v20H7z" opacity="0.4"/>
+        <path d="M20 80V60h3v20h-3z" opacity="0.4"/>
+      </svg>
+    )},
+    // Airplane (taking the leap)
+    { x: '8%', y: '52%', size: 38, delay: 1.8, content: (
+      <svg viewBox="0 0 48 48" fill="currentColor" opacity="0.6" width="100%" height="100%">
+        <path d="M46 2L20 22l-8-4L2 24l12 4 4 12 6-10 4 8L46 2z"/>
+        <path d="M20 22l8 8" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="2 2" opacity="0.4"/>
+      </svg>
+    )},
+    // Heart (family & love)
+    { x: '4%', y: '75%', size: 32, delay: 2.5, content: (
+      <svg viewBox="0 0 24 24" fill="currentColor" opacity="0.6" width="100%" height="100%">
+        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+      </svg>
+    )},
+    // Star (success / aspiration)
+    { x: '85%', y: '80%', size: 28, delay: 0.8, content: (
+      <svg viewBox="0 0 24 24" fill="currentColor" opacity="0.5" width="100%" height="100%">
+        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>
+      </svg>
+    )},
+    // Cooking pot
+    { x: '6%', y: '30%', size: 42, delay: 1.5, content: (
+      <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" strokeWidth="1.5" width="100%" height="100%">
+        <ellipse cx="24" cy="14" rx="18" ry="4" opacity="0.6"/>
+        <path d="M6 14v14c0 6 8 10 18 10s18-4 18-10V14" strokeLinecap="round"/>
+        <path d="M2 14h4M42 14h4" strokeLinecap="round" strokeOpacity="0.7"/>
+        <path d="M18 4c0-2 2-3 3-3s3 1 3 3" strokeLinecap="round" strokeOpacity="0.5"/>
+        <path d="M22 5c0-2 1-4 2-4s2 2 2 4" strokeLinecap="round" strokeOpacity="0.4"/>
+        <path d="M26 4c0-2 1-3 2-3s3 1 3 3" strokeLinecap="round" strokeOpacity="0.3"/>
+      </svg>
+    )},
+  ];
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 0 }}>
+      {elements.map((el, i) => (
+        <motion.div
+          key={i}
+          style={{
+            position: 'absolute', left: el.x, top: el.y,
+            width: el.size, height: el.size,
+            color: 'var(--gold)', opacity: 0,
+          }}
+          animate={{
+            y: [-8, 8, -8],
+            rotate: [-2, 2, -2],
+            opacity: [0.12, 0.20, 0.12],
+          }}
+          transition={{
+            duration: 6 + i * 0.5,
+            repeat: Infinity,
+            delay: el.delay,
+            ease: 'easeInOut',
+          }}
+        >
+          {el.content}
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 const memories = [
   {
     year: 'The Beginning',
@@ -113,6 +213,7 @@ export default function MemoryLane({ onNext }) {
   return (
     <PageTransition>
       <div className="memory-page page-section">
+        <FloatingElements />
         <div className="memory-content" ref={containerRef}>
           {/* Header */}
           <motion.div

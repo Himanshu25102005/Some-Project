@@ -55,7 +55,7 @@ function FloatingElements() {
           animate={{
             y: [-10, 10, -10],
             rotate: [-3, 3, -3],
-            opacity: [0.04, 0.08, 0.04],
+            opacity: [0.12, 0.20, 0.12],
           }}
           transition={{
             duration: 6 + i * 0.5,

@@ -147,15 +147,32 @@ export default function EnvelopePage({ onComplete }) {
                       exit={{
                         scale: [1, 1.3, 0],
                         opacity: [1, 0.8, 0],
+                        rotate: [0, 15, 30],
                       }}
                       transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
                       whileHover={phase === 'sealed' ? { scale: 1.08 } : {}}
                       whileTap={phase === 'sealed' ? { scale: 0.95 } : {}}
                     >
+                      <div className="wax-seal-ring-outer" />
                       <div className="wax-seal-ring" />
-                      <span className="wax-seal-text">
-                        Open<br />Me
-                      </span>
+                      <div className="wax-seal-stamp">
+                        {/* Embossed heart SVG */}
+                        <svg width="26" height="24" viewBox="0 0 24 24" style={{
+                          filter: 'drop-shadow(0 1px 0 rgba(0,0,0,0.3))',
+                          opacity: 0.55,
+                          marginBottom: '2px',
+                        }}>
+                          <path
+                            d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                            fill="rgba(255,200,180,0.4)"
+                            stroke="rgba(255,200,180,0.25)"
+                            strokeWidth="0.5"
+                          />
+                        </svg>
+                        <span className="wax-seal-text">
+                          Open Me
+                        </span>
+                      </div>
                     </motion.div>
                   </motion.div>
                 )}
