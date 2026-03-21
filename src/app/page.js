@@ -6,6 +6,7 @@ import EnvelopePage from './components/EnvelopePage';
 import MemoryLane from './components/MemoryLane';
 import TheLetter from './components/TheLetter';
 import Celebration from './components/Celebration';
+import MusicPlayer from './components/MusicPlayer';
 
 export default function Home() {
   const [currentPage, setCurrentPage] = useState(0);
@@ -30,6 +31,7 @@ export default function Home() {
           <Celebration key="celebration" />
         )}
       </AnimatePresence>
+      <MusicPlayer />
     </main>
   );
 }

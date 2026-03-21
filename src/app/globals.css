@@ -150,8 +150,8 @@ p {
 
 .envelope-wrapper {
   position: relative;
-  width: clamp(280px, 50vw, 420px);
-  height: clamp(200px, 35vw, 300px);
+  width: clamp(320px, 55vw, 520px);
+  height: clamp(230px, 40vw, 370px);
 }
 
 .envelope-body {
@@ -228,13 +228,9 @@ p {
 
 /* The wax seal */
 .wax-seal {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   z-index: 5;
-  width: clamp(70px, 12vw, 100px);
-  height: clamp(70px, 12vw, 100px);
+  width: clamp(80px, 14vw, 110px);
+  height: clamp(80px, 14vw, 110px);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #C0392B, #922B21 50%, #7B241C 100%);
   box-shadow:
@@ -245,11 +241,6 @@ p {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.3s var(--ease-premium);
-}
-
-.wax-seal:hover {
-  transform: translate(-50%, -50%) scale(1.05);
 }
 
 .wax-seal-text {
@@ -370,6 +361,7 @@ p {
 @media (max-width: 768px) {
   .timeline::before {
     left: 20px;
+    transform: none;
   }
 }
 
@@ -394,6 +386,10 @@ p {
     flex-direction: row;
     padding-left: 50px;
   }
+
+  .timeline-item:nth-child(odd) {
+    flex-direction: row;
+  }
 }
 
 .timeline-node {
@@ -413,6 +409,7 @@ p {
 @media (max-width: 768px) {
   .timeline-node {
     left: 20px;
+    transform: translateX(-50%);
   }
 }
 
@@ -541,22 +538,23 @@ p {
 
 .letter-3d-container {
   perspective: 1200px;
-  width: clamp(320px, 70vw, 700px);
+  width: clamp(300px, 70vw, 700px);
   position: relative;
   z-index: 2;
+  max-width: calc(100vw - 2rem);
 }
 
 .letter-3d {
   background: linear-gradient(145deg, var(--paper) 0%, var(--paper-dark) 100%);
   border-radius: 4px;
-  padding: clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
   box-shadow:
     0 25px 80px rgba(0,0,0,0.4),
     0 5px 20px rgba(0,0,0,0.2),
     inset 0 1px 0 rgba(255,255,255,0.5);
   position: relative;
   transform-style: preserve-3d;
-  max-height: 75vh;
+  max-height: 80vh;
   overflow-y: auto;
 }
 
@@ -579,7 +577,7 @@ p {
 .letter-3d::after {
   content: '';
   position: absolute;
-  left: 40px;
+  left: clamp(15px, 4vw, 40px);
   top: 0;
   bottom: 0;
   width: 1px;
@@ -648,8 +646,8 @@ p {
 
 .cake-container {
   position: relative;
-  width: clamp(200px, 40vw, 340px);
-  height: clamp(240px, 48vw, 400px);
+  width: clamp(180px, 35vw, 340px);
+  height: clamp(220px, 42vw, 400px);
   perspective: 800px;
 }
 
@@ -905,29 +903,116 @@ p {
 }
 
 /* ═══════════════════════════════════════════
+   MUTE BUTTON
+   ═══════════════════════════════════════════ */
+.mute-button {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1000;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 168, 76, 0.3);
+  background: rgba(10, 10, 10, 0.7);
+  backdrop-filter: blur(10px);
+  color: var(--gold-light);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s var(--ease-premium);
+}
+
+.mute-button:hover {
+  background: rgba(201, 168, 76, 0.15);
+  border-color: var(--gold);
+  transform: scale(1.05);
+}
+
+.mute-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ═══════════════════════════════════════════
    RESPONSIVE
    ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .cake-container {
+    width: clamp(160px, 50vw, 260px);
+    height: clamp(200px, 60vw, 320px);
+  }
+
+  .cake-scene {
+    gap: 1.5rem;
+  }
+
+  .birthday-message h1 {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+  }
+
+  .birthday-note {
+    font-size: clamp(0.85rem, 3vw, 1rem);
+    padding: 0 1rem;
+  }
+
+  .knife-container {
+    right: -25%;
+  }
+}
+
 @media (max-width: 480px) {
   .envelope-wrapper {
-    width: 260px;
-    height: 185px;
+    width: 290px;
+    height: 210px;
   }
   
   .wax-seal {
-    width: 65px;
-    height: 65px;
+    width: 72px;
+    height: 72px;
   }
   
   .letter-3d-container {
-    width: 92vw;
+    width: calc(100vw - 1.5rem);
+    max-width: calc(100vw - 1.5rem);
   }
   
   .letter-3d {
-    padding: 1.5rem;
+    padding: 1.2rem;
+    padding-left: 1rem;
+  }
+
+  .letter-3d::after {
+    left: 10px;
+  }
+
+  .letter-body {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .letter-greeting {
+    font-size: 1.2rem;
   }
   
   .cake-container {
-    width: 200px;
-    height: 240px;
+    width: 160px;
+    height: 200px;
+  }
+
+  .cut-button {
+    padding: 0.8rem 2rem;
+    font-size: 1rem;
+    letter-spacing: 2px;
+  }
+
+  .mute-button {
+    bottom: 1rem;
+    right: 1rem;
+    width: 38px;
+    height: 38px;
   }
 }

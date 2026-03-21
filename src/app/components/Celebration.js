@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageTransition from './PageTransition';
 import Confetti from './Confetti';
 
 // Premium 3D Cake component
-function Cake3D({ isCut }) {
+function Cake3D({ isCut, isCutting }) {
   return (
     <div className="cake-3d">
       {/* Plate */}
@@ -15,8 +15,12 @@ function Cake3D({ isCut }) {
       {/* Bottom tier */}
       <motion.div
         className="cake-tier cake-tier-bottom"
-        animate={isCut ? { x: [-2, 0] } : {}}
-        transition={{ duration: 0.3 }}
+        animate={isCut ? {
+          clipPath: 'polygon(0 0, 85% 0, 80% 100%, 0 100%)',
+        } : {
+          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+        }}
+        transition={{ duration: 0.6, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
       >
         {/* Gold bands */}
         <div className="cake-decoration">
@@ -43,11 +47,51 @@ function Cake3D({ isCut }) {
         }} />
       </motion.div>
 
+      {/* Cut slice - appears after cutting */}
+      <AnimatePresence>
+        {isCut && (
+          <motion.div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              right: '2%',
+              width: '22%',
+              height: '35%',
+              background: 'linear-gradient(180deg, #F5E6D0 0%, #E8D4B8 50%, #D4BFA0 100%)',
+              borderRadius: '4px',
+              boxShadow: '2px 4px 15px rgba(0,0,0,0.2)',
+              transformOrigin: 'bottom left',
+              overflow: 'hidden',
+            }}
+            initial={{ rotate: 0, x: 0, y: 0, opacity: 0 }}
+            animate={{ rotate: 15, x: 15, y: 5, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {/* Inner cake texture (showing the sponge inside) */}
+            <div style={{
+              position: 'absolute',
+              left: 0,
+              top: '10%',
+              bottom: '10%',
+              width: '4px',
+              background: 'linear-gradient(180deg, #F9E4C8, #FCEBD5, #EEDCB8)',
+              borderRadius: '2px',
+            }} />
+            <div className="cake-gold-band" style={{ top: '20%', left: '10%', right: '10%' }} />
+            <div className="cake-gold-band" style={{ top: '80%', left: '10%', right: '10%' }} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Middle tier */}
       <motion.div
         className="cake-tier cake-tier-middle"
-        animate={isCut ? { x: [2, 0] } : {}}
-        transition={{ duration: 0.3, delay: 0.05 }}
+        animate={isCut ? {
+          clipPath: 'polygon(0 0, 85% 0, 80% 100%, 0 100%)',
+        } : {
+          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+        }}
+        transition={{ duration: 0.6, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}
       >
         <div className="cake-decoration">
           <div className="cake-gold-band" style={{ top: '25%' }} />
@@ -86,8 +130,12 @@ function Cake3D({ isCut }) {
       {/* Top tier */}
       <motion.div
         className="cake-tier cake-tier-top"
-        animate={isCut ? { x: [-1, 0] } : {}}
-        transition={{ duration: 0.3, delay: 0.1 }}
+        animate={isCut ? {
+          clipPath: 'polygon(0 0, 85% 0, 80% 100%, 0 100%)',
+        } : {
+          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+        }}
+        transition={{ duration: 0.6, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
       >
         <div className="cake-decoration">
           <div className="cake-gold-band" style={{ top: '30%' }} />
@@ -104,14 +152,14 @@ function Cake3D({ isCut }) {
             width: '30px',
             height: '20px',
           }}
-          animate={isCut ? {} : { 
+          animate={isCut ? {} : {
             y: [-1, 1, -1],
           }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         >
           <svg viewBox="0 0 30 24" fill="var(--gold)" width="30" height="24">
-            <path d="M2 20L5 8l6 6 4-12 4 12 6-6 3 12z"/>
-            <rect x="1" y="20" width="28" height="3" rx="1"/>
+            <path d="M2 20L5 8l6 6 4-12 4 12 6-6 3 12z" />
+            <rect x="1" y="20" width="28" height="3" rx="1" />
           </svg>
         </motion.div>
 
@@ -137,16 +185,12 @@ function Cake3D({ isCut }) {
             height: '28px',
             transform: 'translateX(-50%)',
           }}
-          animate={{ 
-            scaleY: isCut ? [1, 0.5] : 1,
-          }}
-          transition={{ duration: 0.5, delay: isCut ? 0.3 + i * 0.1 : 0 }}
         >
           <AnimatePresence>
             {!isCut && (
               <motion.div
                 exit={{ scale: 0, opacity: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.4, delay: i * 0.1 }}
               >
                 <motion.div
                   className="candle-flame"
@@ -183,26 +227,33 @@ function Cake3D({ isCut }) {
   );
 }
 
-// Knife component
-function Knife({ isCutting }) {
+// Knife component - improved with more realistic cutting animation
+function Knife({ isCutting, isCut }) {
   return (
     <motion.div
       className="knife-container"
-      initial={{ rotate: -30, x: 40, y: -20 }}
+      initial={{ rotate: -35, x: 30, y: -30, opacity: 0.8 }}
       animate={
+        isCut
+          ? { rotate: -35, x: 30, y: -30, opacity: 0.3 }
+          : isCutting
+            ? {
+                rotate: [null, -5, -5, -5],
+                x: [null, -5, -5, -5],
+                y: [null, 0, 100, 100],
+                opacity: 1,
+              }
+            : { rotate: -35, x: 30, y: -30, opacity: 0.8 }
+      }
+      transition={
         isCutting
           ? {
-              rotate: [null, 0, 0, 0],
-              x: [null, 10, 10, 10],
-              y: [null, 0, 80, 80],
+              duration: 1.4,
+              times: [0, 0.25, 0.75, 1],
+              ease: [0.23, 1, 0.32, 1],
             }
-          : { rotate: -30, x: 40, y: -20 }
+          : { duration: 0.6, ease: [0.23, 1, 0.32, 1] }
       }
-      transition={{
-        duration: 1.2,
-        times: [0, 0.3, 0.8, 1],
-        ease: [0.23, 1, 0.32, 1],
-      }}
     >
       <svg width="20" height="120" viewBox="0 0 20 120">
         {/* Blade */}
@@ -243,11 +294,11 @@ export default function Celebration() {
     setTimeout(() => {
       setIsCut(true);
       setShowConfetti(true);
-    }, 900);
+    }, 1000);
 
     setTimeout(() => {
       setShowMessage(true);
-    }, 1500);
+    }, 1800);
   };
 
   return (
@@ -263,8 +314,8 @@ export default function Celebration() {
         >
           {/* Cake area */}
           <div className="cake-container" ref={cakeRef}>
-            <Cake3D isCut={isCut} />
-            <Knife isCutting={isCutting} />
+            <Cake3D isCut={isCut} isCutting={isCutting} />
+            <Knife isCutting={isCutting} isCut={isCut} />
           </div>
 
           {/* Cut button */}
@@ -299,7 +350,7 @@ export default function Celebration() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.2 }}
                 >
-                  Happy 25th Birthday, Konika
+                  Happy 24th Birthday, Konika
                 </motion.h1>
 
                 <motion.div
@@ -320,8 +371,8 @@ export default function Celebration() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.8 }}
                 >
-                  Here is to the next 25 years of incredible journeys, 
-                  extraordinary dishes, and a life as beautiful and rich 
+                  Here is to the next chapter of incredible journeys,
+                  extraordinary dishes, and a life as beautiful and rich
                   as the one you have already built. The best is yet to come.
                 </motion.p>
               </motion.div>

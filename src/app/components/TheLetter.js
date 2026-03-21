@@ -150,7 +150,7 @@ export default function TheLetter({ onNext }) {
               transition={{ duration: 0.8, delay: 1.6 }}
             >
               <p className="letter-body">
-                At 25, you have already accomplished what many only dream about. Working 
+                At 24, you have already accomplished what many only dream about. Working 
                 as a professional chef in some of the most prestigious kitchens in 
                 Dubai, you carry the weight of excellence every single day. The heat 
                 of the kitchen, the relentless pace, the pressure to be flawless with 
@@ -196,7 +196,7 @@ export default function TheLetter({ onNext }) {
                 This birthday, I want you to know: you are seen, you are valued, 
                 and you are deeply, deeply loved. Not for what you do, but for who 
                 you are. The world became a more beautiful place the day you walked 
-                into it, 25 years ago.
+                into it, 24 years ago.
               </p>
             </motion.div>
 

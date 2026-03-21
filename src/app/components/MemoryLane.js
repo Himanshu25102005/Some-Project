@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import PageTransition from './PageTransition';
 
@@ -27,14 +27,13 @@ const memories = [
   },
   {
     year: 'Today',
-    caption: 'Standing tall at 25, a professional chef, an inspiration, and someone we are endlessly proud of.',
+    caption: 'Standing tall at 24, a professional chef, an inspiration, and someone we are endlessly proud of.',
   },
 ];
 
-function TimelineCard({ memory, index }) {
+function TimelineCard({ memory, index, isMobile }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
-  const isEven = index % 2 === 0;
 
   return (
     <motion.div
@@ -57,13 +56,13 @@ function TimelineCard({ memory, index }) {
         className="timeline-card"
         initial={{
           opacity: 0,
-          x: isEven ? -40 : 40,
+          x: isMobile ? 30 : (index % 2 === 0 ? -40 : 40),
           y: 20,
         }}
         animate={
           isInView
             ? { opacity: 1, x: 0, y: 0 }
-            : { opacity: 0, x: isEven ? -40 : 40, y: 20 }
+            : { opacity: 0, x: isMobile ? 30 : (index % 2 === 0 ? -40 : 40), y: 20 }
         }
         transition={{ duration: 0.8, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
       >
@@ -87,9 +86,17 @@ function TimelineCard({ memory, index }) {
 
 export default function MemoryLane({ onNext }) {
   const containerRef = useRef(null);
+  const [isMobile, setIsMobile] = useState(false);
   const { scrollYProgress } = useScroll({
     container: containerRef,
   });
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const timelineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
 
@@ -110,11 +117,11 @@ export default function MemoryLane({ onNext }) {
 
           {/* Timeline */}
           <div className="timeline">
-            {/* Animated timeline progress line */}
+            {/* Animated timeline progress line — follows CSS left positioning */}
             <motion.div
               style={{
                 position: 'absolute',
-                left: '50%',
+                left: isMobile ? '20px' : '50%',
                 top: 0,
                 width: '2px',
                 height: timelineHeight,
@@ -126,7 +133,7 @@ export default function MemoryLane({ onNext }) {
             />
 
             {memories.map((memory, index) => (
-              <TimelineCard key={index} memory={memory} index={index} />
+              <TimelineCard key={index} memory={memory} index={index} isMobile={isMobile} />
             ))}
           </div>
 

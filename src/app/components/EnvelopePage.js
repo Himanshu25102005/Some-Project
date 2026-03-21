@@ -55,7 +55,7 @@ export default function EnvelopePage({ onComplete }) {
             animate={{ opacity: 0.7, y: 0 }}
             transition={{ duration: 1, delay: 0.8 }}
           >
-            March 22, 2026
+            March 23, 2026
           </motion.p>
 
           {/* Main envelope */}
@@ -106,31 +106,38 @@ export default function EnvelopePage({ onComplete }) {
                 <div className="envelope-flap-inner" />
               </motion.div>
 
-              {/* Wax seal */}
+              {/* Wax seal - centered with flexbox wrapper */}
               <AnimatePresence>
                 {(phase === 'sealed' || phase === 'breaking') && (
                   <motion.div
-                    className="wax-seal"
-                    onClick={handleSealClick}
-                    exit={{
-                      scale: [1, 1.3, 0],
-                      opacity: [1, 0.8, 0],
-                      rotate: [0, 15, -10],
-                    }}
-                    transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-                    whileHover={phase === 'sealed' ? { scale: 1.08 } : {}}
-                    whileTap={phase === 'sealed' ? { scale: 0.95 } : {}}
-                    style={{ 
+                    style={{
                       position: 'absolute',
-                      top: '50%',
-                      left: '50%',
-                      transform: 'translate(-50%, -50%)',
+                      inset: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      zIndex: 5,
+                      pointerEvents: phase === 'sealed' ? 'auto' : 'none',
                     }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4 }}
                   >
-                    <div className="wax-seal-ring" />
-                    <span className="wax-seal-text">
-                      Open<br />Me
-                    </span>
+                    <motion.div
+                      className="wax-seal"
+                      onClick={handleSealClick}
+                      exit={{
+                        scale: [1, 1.3, 0],
+                        opacity: [1, 0.8, 0],
+                      }}
+                      transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+                      whileHover={phase === 'sealed' ? { scale: 1.08 } : {}}
+                      whileTap={phase === 'sealed' ? { scale: 0.95 } : {}}
+                    >
+                      <div className="wax-seal-ring" />
+                      <span className="wax-seal-text">
+                        Open<br />Me
+                      </span>
+                    </motion.div>
                   </motion.div>
                 )}
               </AnimatePresence>
