@@ -8,26 +8,32 @@ const memories = [
   {
     year: 'The Beginning',
     caption: 'Where it all started... the first chapter of a beautiful story that would take you across the world.',
+    images: ['/images/pic 1.jpeg', '/images/pic 2.jpeg'],
   },
   {
     year: 'Growing Up',
     caption: 'Those days of discovering your passion for cooking, turning simple ingredients into something magical.',
+    images: ['/images/pic 3.jpeg', '/images/pic4 .jpeg'],
   },
   {
     year: 'The Kitchen Dream',
     caption: 'When the kitchen became your stage, and every dish became a masterpiece waiting to happen.',
+    images: ['/images/pic 5.jpeg'],
   },
   {
     year: 'Taking The Leap',
     caption: 'The courage to pack your dreams and fly to Dubai, chasing a future most only imagine.',
+    images: ['/images/pic 6.jpeg', '/images/pic7.jpeg'],
   },
   {
     year: 'Dubai Days',
     caption: 'Where five-star kitchens became your playground and the world recognized your talent.',
+    images: ['/images/pic8.jpeg', '/images/pic9.jpeg'],
   },
   {
     year: 'Today',
     caption: 'Standing tall at 24, a professional chef, an inspiration, and someone we are endlessly proud of.',
+    images: ['/images/pic10.jpeg'],
   },
 ];
 
@@ -68,14 +74,18 @@ function TimelineCard({ memory, index, isMobile }) {
       >
         <span className="timeline-year">{memory.year}</span>
 
-        {/* Image placeholder */}
-        <div className="timeline-image-placeholder">
-          {/* Replace with image */}
-          <svg className="image-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="M21 15l-5-5L5 21" />
-          </svg>
+        {/* Image(s) */}
+        <div className={memory.images.length > 1 ? 'timeline-image-grid' : ''}>
+          {memory.images.map((src, imgIdx) => (
+            <div key={imgIdx} className="timeline-image-wrapper">
+              <img
+                src={src}
+                alt={`${memory.year} - Photo ${imgIdx + 1}`}
+                className="timeline-image"
+                loading="lazy"
+              />
+            </div>
+          ))}
         </div>
 
         <p className="timeline-caption">{memory.caption}</p>
@@ -117,7 +127,7 @@ export default function MemoryLane({ onNext }) {
 
           {/* Timeline */}
           <div className="timeline">
-            {/* Animated timeline progress line — follows CSS left positioning */}
+            {/* Animated timeline progress line */}
             <motion.div
               style={{
                 position: 'absolute',

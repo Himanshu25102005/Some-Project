@@ -1,11 +1,30 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageTransition from './PageTransition';
 
+// Generate particle data once on client
+function useParticles(count) {
+  const [particles, setParticles] = useState([]);
+  useEffect(() => {
+    setParticles(
+      Array.from({ length: count }, () => ({
+        left: `${10 + Math.random() * 80}%`,
+        top: `${10 + Math.random() * 80}%`,
+        width: 2 + Math.random() * 4,
+        height: 2 + Math.random() * 4,
+        duration: 4 + Math.random() * 4,
+        delay: Math.random() * 3,
+      }))
+    );
+  }, [count]);
+  return particles;
+}
+
 export default function EnvelopePage({ onComplete }) {
-  const [phase, setPhase] = useState('sealed'); // sealed, breaking, opening, revealing
+  const [phase, setPhase] = useState('sealed');
+  const particles = useParticles(12);
 
   const handleSealClick = useCallback(() => {
     if (phase !== 'sealed') return;
@@ -18,25 +37,25 @@ export default function EnvelopePage({ onComplete }) {
   return (
     <PageTransition>
       <div className="envelope-page page-section">
-        {/* Ambient particles */}
-        {Array.from({ length: 12 }).map((_, i) => (
+        {/* Ambient particles - generated client-side to avoid hydration mismatch */}
+        {particles.map((p, i) => (
           <motion.div
             key={i}
             className="particle"
             style={{
-              left: `${10 + Math.random() * 80}%`,
-              top: `${10 + Math.random() * 80}%`,
-              width: 2 + Math.random() * 4,
-              height: 2 + Math.random() * 4,
+              left: p.left,
+              top: p.top,
+              width: p.width,
+              height: p.height,
             }}
             animate={{
               y: [-20, 20, -20],
               opacity: [0.1, 0.3, 0.1],
             }}
             transition={{
-              duration: 4 + Math.random() * 4,
+              duration: p.duration,
               repeat: Infinity,
-              delay: Math.random() * 3,
+              delay: p.delay,
               ease: 'easeInOut',
             }}
           />
@@ -69,7 +88,7 @@ export default function EnvelopePage({ onComplete }) {
             transition={{ duration: 1, ease: [0.23, 1, 0.32, 1] }}
           >
             <div className="envelope-body">
-              {/* Back flap (behind) */}
+              {/* Back flap */}
               <div className="envelope-back-flap">
                 <div className="envelope-back-flap-inner" />
               </div>
