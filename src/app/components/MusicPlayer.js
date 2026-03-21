@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 export default function MusicPlayer() {
   const [isMuted, setIsMuted] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const audioRef = useRef(null);
-  const isPlayingRef = useRef(false);
+  const hasStartedRef = useRef(false);
 
+  // Create audio once
   useEffect(() => {
     const audio = new Audio('/audio/blue-yung-kai_18Uk4EL1.mp3');
     audio.loop = true;
@@ -16,47 +17,63 @@ export default function MusicPlayer() {
     audio.preload = 'auto';
     audioRef.current = audio;
 
-    const playOnInteraction = () => {
-      if (audioRef.current && !isPlayingRef.current) {
-        audioRef.current.play()
-          .then(() => {
-            isPlayingRef.current = true;
-            setIsPlaying(true);
-          })
-          .catch(() => {});
-      }
-      document.removeEventListener('click', playOnInteraction);
-      document.removeEventListener('touchstart', playOnInteraction);
-    };
-
-    document.addEventListener('click', playOnInteraction);
-    document.addEventListener('touchstart', playOnInteraction);
-
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.src = '';
         audioRef.current = null;
       }
-      document.removeEventListener('click', playOnInteraction);
-      document.removeEventListener('touchstart', playOnInteraction);
     };
   }, []);
 
-  const toggleMute = () => {
-    if (audioRef.current) {
-      if (isMuted) {
-        audioRef.current.muted = false;
-        if (!isPlaying) {
-          audioRef.current.play()
-            .then(() => setIsPlaying(true))
-            .catch(() => {});
-        }
-      } else {
-        audioRef.current.muted = true;
-      }
-      setIsMuted(!isMuted);
+  // Keep trying to autoplay on ANY user interaction until successful
+  useEffect(() => {
+    const tryPlay = () => {
+      if (hasStartedRef.current || !audioRef.current) return;
+      audioRef.current.play().then(() => {
+        hasStartedRef.current = true;
+        setHasStarted(true);
+        // Once started, stop listening
+        document.removeEventListener('click', tryPlay, true);
+        document.removeEventListener('touchstart', tryPlay, true);
+        document.removeEventListener('keydown', tryPlay, true);
+      }).catch(() => {
+        // Still blocked — will retry on next interaction
+      });
+    };
+
+    // Use capture phase to fire before other handlers
+    document.addEventListener('click', tryPlay, true);
+    document.addEventListener('touchstart', tryPlay, true);
+    document.addEventListener('keydown', tryPlay, true);
+
+    // Also try immediately (works in some browsers)
+    tryPlay();
+
+    return () => {
+      document.removeEventListener('click', tryPlay, true);
+      document.removeEventListener('touchstart', tryPlay, true);
+      document.removeEventListener('keydown', tryPlay, true);
+    };
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    if (!audioRef.current) return;
+
+    if (!hasStartedRef.current) {
+      // First interaction — start playing
+      audioRef.current.play().then(() => {
+        hasStartedRef.current = true;
+        setHasStarted(true);
+        setIsMuted(false);
+      }).catch(() => {});
+      return;
     }
-  };
+
+    const newMuted = !isMuted;
+    audioRef.current.muted = newMuted;
+    setIsMuted(newMuted);
+  }, [isMuted]);
 
   return (
     <motion.button
@@ -71,14 +88,12 @@ export default function MusicPlayer() {
       title={isMuted ? 'Unmute' : 'Mute'}
     >
       {isMuted ? (
-        /* Muted icon */
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M11 5L6 9H2v6h4l5 4V5z" />
           <line x1="23" y1="9" x2="17" y2="15" />
           <line x1="17" y1="9" x2="23" y2="15" />
         </svg>
       ) : (
-        /* Playing icon */
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M11 5L6 9H2v6h4l5 4V5z" />
           <path d="M15.54 8.46a5 5 0 010 7.07" />
