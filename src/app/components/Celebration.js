@@ -376,7 +376,7 @@ function Knife({ isCutting, isCut }) {
   );
 }
 
-export default function Celebration() {
+export default function Celebration({ onNext }) {
   const [isCut, setIsCut] = useState(false);
   const [isCutting, setIsCutting] = useState(false);
   const [showMessage, setShowMessage] = useState(false);
@@ -458,6 +458,24 @@ export default function Celebration() {
                   extraordinary dishes, and a life as beautiful and rich
                   as the one you have already built. The best is yet to come.
                 </motion.p>
+
+                {onNext && (
+                  <motion.button
+                    className="nav-button"
+                    onClick={onNext}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 2.5 }}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    style={{ margin: '2rem auto 0' }}
+                  >
+                    One More Surprise
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </motion.button>
+                )}
               </motion.div>
             )}
           </AnimatePresence>

@@ -6,6 +6,7 @@ import EnvelopePage from './components/EnvelopePage';
 import MemoryLane from './components/MemoryLane';
 import TheLetter from './components/TheLetter';
 import Celebration from './components/Celebration';
+import FinalSurprise from './components/FinalSurprise';
 import MusicPlayer from './components/MusicPlayer';
 
 export default function Home() {
@@ -28,7 +29,10 @@ export default function Home() {
           <TheLetter key="letter" onNext={() => goToPage(3)} />
         )}
         {currentPage === 3 && (
-          <Celebration key="celebration" />
+          <Celebration key="celebration" onNext={() => goToPage(4)} />
+        )}
+        {currentPage === 4 && (
+          <FinalSurprise key="surprise" />
         )}
       </AnimatePresence>
       <MusicPlayer />
